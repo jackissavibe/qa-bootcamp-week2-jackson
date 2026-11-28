@@ -9,7 +9,6 @@ The project uses TypeScript and Playwright to practise software testing against 
 - TypeScript
 - Playwright
 - Node.js
-- Postman (API testing)
 - Toolshop REST API
 
 ## Prerequisites
@@ -65,14 +64,15 @@ This runs all Playwright tests configured in the project using Chromium.
 
 ## Test Coverage
 
-The suite contains six automated tests across four test files.
+The suite contains seven automated tests across five test files.
 
 | Test file | Test coverage |
 |---|---|
 | `homepage.spec.ts` | Homepage title verification |
 | `invalid login.spec.ts` | Invalid login error message |
-| `search pliers.spec.ts` | Product search using the Page Object Model |
-| `products-api.spec.ts` | GET products, POST cart and GET invalid cart |
+| `search pliers.spec.ts` | Search for pliers using direct locators |
+| `search pliers page object.spec.ts` | Search for pliers using the Page Object Model |
+| `products-api.spec.ts` | GET products, create a cart and add a product, and verify a non-existent cart returns 404 |
 
 ## Project Structure
 
@@ -86,6 +86,7 @@ qa-bootcamp-week2-starter/
 │   ├── homepage.spec.ts
 │   ├── invalid login.spec.ts
 │   ├── search pliers.spec.ts
+│   ├── search pliers page object.spec.ts
 │   └── products-api.spec.ts
 │
 ├── scripts/
@@ -106,8 +107,12 @@ qa-bootcamp-week2-starter/
 | `npm test` | Runs the complete Playwright test suite |
 | `npm run check` | Checks environment configuration and API connectivity |
 
+## Optional Cucumber.js Scenario
+
+The optional Cucumber.js scenario was not completed as part of this submission.
+
 ## Important
 
-Never commit your `.env` file to GitHub. It may contain sensitive configuration values and credentials. The file is already included in `.gitignore`.
+Never commit your `.env` file to GitHub. It may contain sensitive configuration values and credentials. The file is included in `.gitignore`.
 
 Always use `.env.example` as the template when setting up the project on a new machine.
