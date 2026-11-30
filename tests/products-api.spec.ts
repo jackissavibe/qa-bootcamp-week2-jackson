@@ -19,7 +19,8 @@ test.afterEach(async ({ request }) => {
     createdCartId = undefined;
   }
 });
-// Existing test: GET products
+
+// Test 1: GET products
 test('GET products API returns products successfully', async ({ request }) => {
   const response = await request.get(`${API}/products`, { headers });
 
