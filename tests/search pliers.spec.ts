@@ -1,20 +1,19 @@
 import { test, expect } from '@playwright/test';
-import { SearchPage } from '../pages/search.page';
 
 test('Search - Verify only pliers products are displayed', async ({ page }) => {
-  const searchPage = new SearchPage(page);
+  await page.goto('/');
 
-  await searchPage.open();
-  await searchPage.searchFor('pliers');
+  const searchInput = page.getByRole('textbox', { name: 'Search' });
+  const searchButton = page.getByRole('button', { name: 'Search' });
 
-  await expect.poll(async () => {
-    const names = await searchPage.getProductNames();
+  await searchInput.fill('pliers');
+  await searchButton.click();
 
-    return names.length > 0 &&
-      names.every(name => name.toLowerCase().includes('pliers'));
-  }).toBe(true);
+  const productHeadings = page.getByRole('heading', { level: 5 });
 
-  const productNames = await searchPage.getProductNames();
+  await expect(productHeadings).toHaveCount(4);
+
+  const productNames = await productHeadings.allTextContents();
 
   for (const name of productNames) {
     expect(name.toLowerCase()).toContain('pliers');
