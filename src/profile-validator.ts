@@ -27,6 +27,6 @@ function isNotified(user: UserProfile): boolean {
     return user.settings?.notifications ?? false;
 }
 
-console.log("Notification enabled:", isNotified(user1));
-console.log(isNotified(user2));
-console.log(isNotified(user3));
+console.log("Jack:", isNotified(user1));
+console.log("Mary:", isNotified(user2));
+console.log("Peter:", isNotified(user3));
