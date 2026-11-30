@@ -9,12 +9,12 @@ let createdCartId: string | undefined;
 // Delete the created cart after each test
 test.afterEach(async ({ request }) => {
   if (createdCartId) {
-    const response = await request.delete(
+    const deleteResponse = await request.delete(
       `${API}/carts/${createdCartId}`,
       { headers }
     );
 
-    expect(response.status()).toBe(204);
+    expect(deleteResponse.status()).toBe(204);
 
     createdCartId = undefined;
   }
@@ -27,7 +27,7 @@ test('GET products API returns products successfully', async ({ request }) => {
   expect(response.status()).toBe(200);
 
   const body = await response.json();
-
+ expect(Array.isArray(body.data)).toBe(true);
   // Verify that the API returned at least one product
   expect(body.data.length).toBeGreaterThan(0);
 
@@ -46,19 +46,27 @@ test('POST cart API creates a cart and adds a product', async ({ request }) => {
   const productsBody = await productsResponse.json();
 
   // Dynamically obtain a product ID
-  const productId = productsBody.data[0].id;
+ expect(Array.isArray(productsBody.data)).toBe(true);
+ expect(productsBody.data.length).toBeGreaterThan(0);
 
-  expect(productId).toBeTruthy();
+ const productId = productsBody.data[0].id;
+
+ expect(productId).toBeTruthy();
 
   // Create a new cart
   const cartResponse = await request.post(`${API}/carts`, { headers });
 
   expect(cartResponse.status()).toBe(201);
 
-  const cartId = (await cartResponse.json()).id;
+  const cartBody = await cartResponse.json();
 
-  // Store cart ID for cleanup
-  createdCartId = cartId;
+  const cartId = cartBody.id;
+
+  expect(cartId).toBeTruthy();
+
+ createdCartId = cartId;
+  // Store the cart ID for cleanup
+ 
 
   // Add product to the cart
   const addProductResponse = await request.post(
@@ -74,27 +82,23 @@ test('POST cart API creates a cart and adds a product', async ({ request }) => {
 
   expect(addProductResponse.status()).toBe(200);
 
-  const addProductBody = await addProductResponse.json();
+ const cartResponseAfterAdding = await request.get(
+  `${API}/carts/${cartId}`,
+  { headers }
+);
 
-  expect(addProductBody).toHaveProperty('result');
+expect(cartResponseAfterAdding.status()).toBe(200);
 
-  // Read the cart to verify the product was added
-  const getCartResponse = await request.get(
-    `${API}/carts/${cartId}`,
-    { headers }
-  );
+const cartBodyAfterAdding = await cartResponseAfterAdding.json();
 
-  expect(getCartResponse.status()).toBe(200);
-
-  const cartBody = await getCartResponse.json();
-
-  expect(cartBody.cart_items).toEqual(
-    expect.arrayContaining([
-      expect.objectContaining({
-        product_id: productId
-      })
-    ])
-  );
+expect(cartBodyAfterAdding.cart_items).toEqual(
+  expect.arrayContaining([
+    expect.objectContaining({
+      product_id: productId,
+      quantity: 1
+    })
+  ])
+);
 });
 
 // Test 3: Request a non-existent cart
