@@ -9,11 +9,16 @@ let createdCartId: string | undefined;
 // Delete the created cart after each test
 test.afterEach(async ({ request }) => {
   if (createdCartId) {
-    await request.delete(`${API}/carts/${createdCartId}`, { headers });
+    const deleteResponse = await request.delete(
+      `${API}/carts/${createdCartId}`,
+      { headers }
+    );
+
+    expect(deleteResponse.status()).toBe(204);
+
     createdCartId = undefined;
   }
 });
-
 // Existing test: GET products
 test('GET products API returns products successfully', async ({ request }) => {
   const response = await request.get(`${API}/products`);
@@ -37,17 +42,25 @@ test('POST cart API creates a cart and adds a product', async ({ request }) => {
   const productsBody = await productsResponse.json();
 
   // Dynamically obtain a product ID
-  const productId = productsBody.data[0].id;
+ expect(Array.isArray(productsBody.data)).toBe(true);
+ expect(productsBody.data.length).toBeGreaterThan(0);
 
-  expect(productId).toBeTruthy();
+ const productId = productsBody.data[0].id;
+
+ expect(productId).toBeTruthy();
 
   // Create a new cart
   const cartResponse = await request.post(`${API}/carts`, { headers });
 
   expect(cartResponse.status()).toBe(201);
 
-  const cartId = (await cartResponse.json()).id;
+  const cartBody = await cartResponse.json();
 
+  const cartId = cartBody.id;
+
+  expect(cartId).toBeTruthy();
+
+ createdCartId = cartId;
   // Store the cart ID for cleanup
   createdCartId = cartId;
 
@@ -65,9 +78,23 @@ test('POST cart API creates a cart and adds a product', async ({ request }) => {
 
   expect(addProductResponse.status()).toBe(200);
 
-  const body = await addProductResponse.json();
+ const cartResponseAfterAdding = await request.get(
+  `${API}/carts/${cartId}`,
+  { headers }
+);
 
-  expect(body).toHaveProperty('result');
+expect(cartResponseAfterAdding.status()).toBe(200);
+
+const cartBodyAfterAdding = await cartResponseAfterAdding.json();
+
+expect(cartBodyAfterAdding.cart_items).toEqual(
+  expect.arrayContaining([
+    expect.objectContaining({
+      product_id: productId,
+      quantity: 1
+    })
+  ])
+);
 });
 
 // Test 2: Request a non-existent cart
