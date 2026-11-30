@@ -11,7 +11,7 @@ export class SearchPage {
     this.page = page;
     this.searchInput = page.getByRole('textbox', { name: 'Search' });
     this.searchButton = page.getByRole('button', { name: 'Search' });
-    this.productHeadings = page.getByRole('heading', { level: 5 });
+    this.productHeadings = page.locator('[data-test="product-name"]');
   }
 
   async open() {

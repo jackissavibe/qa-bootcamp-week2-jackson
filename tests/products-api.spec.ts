@@ -21,20 +21,23 @@ test.afterEach(async ({ request }) => {
 });
 // Existing test: GET products
 test('GET products API returns products successfully', async ({ request }) => {
-  const response = await request.get(`${API}/products`);
+  const response = await request.get(`${API}/products`, { headers });
 
   expect(response.status()).toBe(200);
 
   const body = await response.json();
+ expect(Array.isArray(body.data)).toBe(true);
+  // Verify that the API returned at least one product
+  expect(body.data.length).toBeGreaterThan(0);
 
+  // Verify that the first product contains a name
   expect(body.data[0]).toHaveProperty('name');
 });
 
-
-// Test 1: Create a cart and add a product
+// Test 2: Create a cart and add a product
 test('POST cart API creates a cart and adds a product', async ({ request }) => {
 
-  // First, retrieve available products
+  // Retrieve available products
   const productsResponse = await request.get(`${API}/products`, { headers });
 
   expect(productsResponse.status()).toBe(200);
@@ -62,9 +65,9 @@ test('POST cart API creates a cart and adds a product', async ({ request }) => {
 
  createdCartId = cartId;
   // Store the cart ID for cleanup
-  createdCartId = cartId;
+ 
 
-  // Add the retrieved product to the cart
+  // Add product to the cart
   const addProductResponse = await request.post(
     `${API}/carts/${cartId}`,
     {
@@ -97,7 +100,7 @@ expect(cartBodyAfterAdding.cart_items).toEqual(
 );
 });
 
-// Test 2: Request a non-existent cart
+// Test 3: Request a non-existent cart
 test('GET cart API returns 404 for a non-existent cart', async ({ request }) => {
   const response = await request.get(
     `${API}/carts/INVALID_CART_ID_123`,
@@ -105,4 +108,11 @@ test('GET cart API returns 404 for a non-existent cart', async ({ request }) => 
   );
 
   expect(response.status()).toBe(404);
+
+  const body = await response.json();
+
+  console.log('404 response:', body);
+
+  // Verify the API returned an error message
+  expect(body.message).toBe('Requested item not found');
 });
