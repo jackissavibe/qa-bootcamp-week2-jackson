@@ -1,4 +1,3 @@
-
 import { test, expect } from '@playwright/test';
 
 test('Search - Verify only pliers products are displayed', async ({ page }) => {
